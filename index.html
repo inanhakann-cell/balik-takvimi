@@ -507,7 +507,7 @@
   <button data-d="legal"><i>📏</i>Yasal Boylar</button>
   <button data-d="aiset"><i>🤖</i>Danışman Ayarları</button>
   <button data-d="install"><i>📲</i>Telefona Ekle</button>
-  <div class="dfoot">Hava ve deniz verisi: Open-Meteo. Puanlar hobi amaçlı tahmindir.</div>
+  <div class="dfoot">Hava ve deniz verisi: Open-Meteo. Puanlar hobi amaçlı tahmindir.<br><b id="appVer"></b></div>
 </aside>
 <nav class="nav" id="nav">
   <button data-go="home" class="on"><i>🏠</i><span>Ana Sayfa</span></button>
@@ -1523,6 +1523,7 @@ function openSheet(s, r){
 }
 
 // ---------- açılış ekranı, yan menü, seri kartı ----------
+const APP_VER = "Sürüm 4 · 1 Aralık 2026";
 function initSplash(){
   const sp = el("splash");
   let seen = false;
@@ -1763,6 +1764,7 @@ async function refresh(key, force){
 
 function init(){
   initSplash();
+  el("appVer").textContent = APP_VER;
   applyCustom();
   const saved = lsGet("bt_loc");
   if (saved && LOCS[saved]) state.loc = saved;
@@ -1817,7 +1819,9 @@ function init(){
   renderStatus(); renderGuides(); fillLogForm(); renderLog(); renderCheck(); renderFavs();
   refresh(state.loc);
   if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude|claudeusercontent|anthropic/.test(location.hostname)){
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+    let reloaded = false, hadCtl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtl && !reloaded){ reloaded = true; location.reload(); } });
   }
 }
 init();

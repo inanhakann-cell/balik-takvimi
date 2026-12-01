@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Biga & Bozcaada Balık Takvimi</title>
-<meta name="theme-color" content="#0b1b2b">
+<meta name="theme-color" content="#f3f5f8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Balık Takvimi">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -15,27 +15,28 @@
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <style>
   :root{
-    --bg:#0b1b2b; --panel:#102a40; --panel2:#0c2234; --accent:#2fb8a6; --accent2:#f2b134;
-    --good:#3ecf6e; --ok:#9ad94b; --mid:#f2c94c; --bad:#eb5757; --text:#eaf2f6; --muted:#9fb6c4; --line:#1d3b52;
+    --bg:#f3f5f8; --panel:#ffffff; --panel2:#f3f6f9; --accent:#f97316; --accent2:#e8590c;
+    --good:#3ecf6e; --ok:#9ad94b; --mid:#f2c94c; --bad:#eb5757; --text:#1c2733; --muted:#6b7a88; --line:#e3e9ef;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-    background:linear-gradient(180deg,#081621,#0b1b2b 40%,#0a1826); color:var(--text);
-    min-height:100vh; padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(30px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    background:var(--bg); color:var(--text);
+    min-height:100vh; padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(96px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
     -webkit-tap-highlight-color:transparent;
   }
-  header{ padding:16px 16px 4px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  header{ padding:12px 14px 4px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  header .ttl{ flex:1; text-align:center; }
   header h1{ margin:0; font-size:1.15rem; }
   header .sub{ color:var(--muted); font-size:0.78rem; margin-top:2px; }
-  .iconbtn{ background:var(--panel); border:1px solid var(--line); color:var(--text); border-radius:12px; padding:9px 12px; font-size:0.85rem; cursor:pointer; white-space:nowrap; }
+  .iconbtn{ background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:12px; padding:9px 12px; font-size:0.85rem; cursor:pointer; white-space:nowrap; }
   .wrap{ max-width:760px; margin:0 auto; padding:0 12px; }
   .tabs{ display:flex; gap:8px; margin:12px 0; }
-  .tab{ flex:1; padding:11px 6px; border-radius:12px; text-align:center; background:var(--panel); border:1px solid var(--line); cursor:pointer; font-size:0.88rem; color:var(--muted); }
-  .tab.active{ background:var(--accent); color:#06201c; font-weight:700; border-color:transparent; }
-  .card{ background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
-  .card h2{ margin:0 0 10px; font-size:0.98rem; color:var(--accent2); }
+  .tab{ flex:1; padding:10px 6px; border-radius:20px; text-align:center; background:var(--panel); border:1px solid var(--line); cursor:pointer; font-size:0.88rem; color:var(--muted); }
+  .tab.active{ background:var(--accent); color:#fff; font-weight:700; border-color:transparent; }
+  .card{ background:var(--panel); border:none; box-shadow:0 1px 4px rgba(20,40,60,.08); border-radius:20px; padding:16px; margin-bottom:12px; }
+  .card h2{ margin:0 0 10px; font-size:1rem; color:var(--text); }
   .status{ font-size:0.78rem; color:var(--muted); margin:0 0 10px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
   .status .dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; background:var(--muted); vertical-align:middle;}
   .status .dot.live{ background:var(--good); } .status .dot.cache{ background:var(--mid);} .status .dot.off{ background:var(--bad);}
@@ -47,14 +48,14 @@
   .best .tx .m{ color:var(--muted); font-size:0.78rem; }
   .seg{ display:flex; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:3px; margin-bottom:10px; }
   .seg button{ flex:1; background:none; border:none; color:var(--muted); padding:8px 4px; border-radius:9px; font-size:0.85rem; cursor:pointer; }
-  .seg button.on{ background:var(--accent); color:#06201c; font-weight:700; }
+  .seg button.on{ background:var(--accent); color:#fff; font-weight:700; }
   .days{ display:flex; flex-direction:column; gap:10px; }
   .day .dh{ display:flex; justify-content:space-between; font-size:0.8rem; color:var(--muted); margin-bottom:4px; }
   .day .dh b{ color:var(--text); font-size:0.86rem; }
   .strip{ display:grid; grid-template-columns:repeat(24,1fr); gap:2px; }
   .strip .c{ height:26px; border-radius:4px; cursor:pointer; position:relative; }
-  .strip .c.sel{ outline:2px solid #fff; outline-offset:1px; z-index:1; }
-  .strip .c.now::after{ content:""; position:absolute; left:50%; top:-5px; width:4px; height:4px; background:#fff; border-radius:50%; transform:translateX(-50%); }
+  .strip .c.sel{ outline:2px solid var(--text); outline-offset:1px; z-index:1; }
+  .strip .c.now::after{ content:""; position:absolute; left:50%; top:-5px; width:4px; height:4px; background:var(--text); border-radius:50%; transform:translateX(-50%); }
   .hours{ display:grid; grid-template-columns:repeat(24,1fr); font-size:0.58rem; color:var(--muted); margin-top:2px; }
   .hours span{ text-align:center; }
   .legend{ display:flex; gap:10px; flex-wrap:wrap; font-size:0.72rem; color:var(--muted); margin-top:8px; }
@@ -71,8 +72,8 @@
   .cond div{ background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:7px 8px; font-size:0.72rem; color:var(--muted); }
   .cond div b{ display:block; color:var(--text); font-size:0.9rem; margin-top:2px; }
   .arrow{ display:inline-block; transition:transform .2s; }
-  .warn{ background:#3a1616; border:1px solid #7a2a2a; color:#ffc9c9; border-radius:10px; padding:9px 11px; font-size:0.82rem; margin:10px 0 0; }
-  .info{ background:#2a1f0f; border:1px solid #5a4319; color:#f0d9a8; border-radius:10px; padding:9px 11px; font-size:0.8rem; margin-bottom:12px; }
+  .warn{ background:#fdeaea; border:1px solid #f3b5b5; color:#8a1f1f; border-radius:10px; padding:9px 11px; font-size:0.82rem; margin:10px 0 0; }
+  .info{ background:#fff6e5; border:1px solid #f5d9a0; color:#7a5200; border-radius:10px; padding:9px 11px; font-size:0.8rem; margin-bottom:12px; }
   .spot{ background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:10px; }
   .spot .top{ display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
   .spot .name{ font-weight:700; font-size:0.95rem; }
@@ -97,12 +98,12 @@
   a{ color:var(--accent2); }
   .actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .actions .iconbtn{ flex:1; text-align:center; }
-  .star{ background:none; border:none; font-size:1.35rem; line-height:1; color:var(--accent2); cursor:pointer; padding:2px 4px; }
+  .star{ background:none; border:none; font-size:1.35rem; line-height:1; color:var(--accent); cursor:pointer; padding:2px 4px; }
   .links{ display:flex; gap:14px; flex-wrap:wrap; margin-top:8px; }
   .form label{ font-size:0.8rem; color:var(--muted); display:block; margin:10px 0 4px; }
   .form input, .form select{ width:100%; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px; font-size:16px; }
   .form .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .form button.save{ width:100%; margin-top:12px; background:var(--accent); color:#06201c; font-weight:700; border:none; border-radius:12px; padding:11px; font-size:0.95rem; cursor:pointer; }
+  .form button.save{ width:100%; margin-top:12px; background:var(--accent); color:#fff; font-weight:700; border:none; border-radius:12px; padding:11px; font-size:0.95rem; cursor:pointer; }
   .stat{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:10px 0; }
   .stat div{ background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:7px 8px; font-size:0.72rem; color:var(--muted); text-align:center; }
   .stat div b{ display:block; color:var(--text); font-size:1.05rem; margin-top:2px; }
@@ -112,26 +113,63 @@
   .chk{ display:flex; gap:10px; align-items:center; padding:9px 0; border-top:1px dashed var(--line); font-size:0.88rem; }
   .chk input{ width:20px; height:20px; accent-color:var(--accent); }
   .chk.done span{ color:var(--muted); text-decoration:line-through; }
-  .toast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#eaf2f6; color:#06201c; padding:10px 16px; border-radius:20px; font-size:0.85rem; font-weight:700; z-index:50; box-shadow:0 4px 18px rgba(0,0,0,.4); }
-  #map{ height:340px; border-radius:12px; border:1px solid var(--line); position:relative; z-index:0; background:#0a1a28; }
+  .toast{ position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#1c2733; color:#fff; padding:10px 16px; border-radius:20px; font-size:0.85rem; font-weight:700; z-index:80; box-shadow:0 4px 18px rgba(0,0,0,.3); }
+  #map{ height:min(62vh,520px); min-height:340px; border-radius:16px; position:relative; z-index:0; background:#dfe7ee; }
   .pin{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.9rem; color:#06201c; border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.5); }
   .pin.mine{ border-color:var(--accent2); }
-  .leaflet-popup-content{ color:#06201c; font-size:0.85rem; line-height:1.5; }
-  .leaflet-popup-content a{ color:#0b6e63; font-weight:600; }
-  .leaflet-popup-content .star{ color:#c98a00; }
   .aiout{ background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:12px; font-size:0.88rem; line-height:1.55; }
-  .aiout.err{ border-color:#7a2a2a; color:#ffc9c9; }
+  .aiout.err{ border-color:#f3b5b5; color:#8a1f1f; background:#fdeaea; }
   .form button.ghost{ background:var(--panel2); color:var(--text); border:1px solid var(--line); font-weight:600; }
+  .hbtn{ width:42px; height:42px; border-radius:50%; border:none; background:var(--panel); box-shadow:0 1px 4px rgba(20,40,60,.1); font-size:1.15rem; color:var(--text); cursor:pointer; }
+  .page{ display:none; } .page.active{ display:block; }
+  .pagetitle{ font-size:1.15rem; font-weight:800; margin:6px 2px 10px; }
+  .hero{ cursor:pointer; }
+  .hero .lab{ font-size:0.7rem; font-weight:800; letter-spacing:.06em; color:var(--accent2); }
+  .hero .row{ display:flex; align-items:center; gap:12px; margin-top:8px; }
+  .hero .av{ width:46px; height:46px; border-radius:50%; background:#fff0e0; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex:none; }
+  .hero .nm{ flex:1; font-weight:800; font-size:1.02rem; line-height:1.25; }
+  .hero .nm small{ display:block; font-weight:500; color:var(--muted); font-size:0.8rem; margin-top:2px; }
+  .hero .sc{ text-align:right; font-weight:800; font-size:1.9rem; line-height:1; }
+  .hero .sc small{ font-size:0.8rem; color:var(--muted); font-weight:600; }
+  .hero .sc em{ display:block; font-style:normal; font-size:0.68rem; color:var(--muted); font-weight:500; margin-top:3px; }
+  .hero .bt{ margin-top:10px; font-weight:700; font-size:0.9rem; }
+  .hero .fs{ color:var(--muted); font-size:0.8rem; margin-top:3px; }
+  .tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .tile{ text-align:left; background:var(--panel); border:none; box-shadow:0 1px 4px rgba(20,40,60,.08); border-radius:20px; padding:14px; cursor:pointer; color:var(--text); font:inherit; }
+  .tile .ic{ display:flex; width:44px; height:44px; border-radius:50%; align-items:center; justify-content:center; font-size:1.3rem; margin-bottom:10px; }
+  .tile b{ display:block; font-size:0.95rem; } .tile small{ color:var(--muted); font-size:0.74rem; line-height:1.3; display:block; margin-top:3px; }
+  .cta{ width:100%; display:flex; align-items:center; gap:12px; border:none; cursor:pointer; text-align:left; background:linear-gradient(90deg,#f97316,#ff9a3c); color:#fff; border-radius:20px; padding:14px 16px; margin-bottom:12px; font:inherit; box-shadow:0 4px 14px rgba(249,115,22,.35); }
+  .cta .ic2{ width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; font-size:1.25rem; flex:none; }
+  .cta b{ display:block; font-size:1rem; } .cta small{ display:block; font-size:0.78rem; opacity:.9; margin-top:2px; }
+  .cta .chev{ margin-left:auto; font-size:1.6rem; }
+  .nav{ position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; background:#fff; border-top:1px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .nav button{ flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:2px; color:var(--muted); font-size:0.66rem; padding:4px 0; cursor:pointer; font-family:inherit; }
+  .nav button i{ font-style:normal; font-size:1.3rem; line-height:1.2; filter:grayscale(1); opacity:.7; }
+  .nav button.on{ color:var(--text); font-weight:800; } .nav button.on i{ filter:none; opacity:1; }
+  .sheet{ position:fixed; left:0; right:0; bottom:0; z-index:70; background:#fff; border-radius:24px 24px 0 0; padding:10px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow:0 -10px 34px rgba(0,0,0,.22); transform:translateY(105%); transition:transform .25s ease, visibility 0s .25s; visibility:hidden; max-height:78vh; overflow:auto; }
+  .sheet.open{ transform:none; visibility:visible; transition:transform .25s ease; }
+  .sheet .grab{ width:44px; height:5px; border-radius:3px; background:#d5dde5; margin:0 auto 10px; }
+  .sheet .sh{ display:flex; align-items:center; gap:12px; }
+  .sheet .sh .av{ width:46px; height:46px; border-radius:50%; background:#fff0e0; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex:none; }
+  .sheet .sh .nm{ flex:1; font-weight:800; font-size:1.05rem; line-height:1.25; }
+  .sheet .sh .nm small{ display:block; color:var(--muted); font-weight:500; font-size:0.78rem; }
+  .sheet .close{ border:none; background:var(--panel2); border-radius:18px; padding:8px 14px; font-weight:700; color:var(--text); cursor:pointer; }
+  .sheet .txt{ margin:12px 0 8px; font-size:0.9rem; line-height:1.5; }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+  .chip{ background:var(--panel2); border-radius:14px; padding:5px 11px; font-size:0.78rem; font-weight:600; }
+  .sheet .btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:10px; padding:13px; border-radius:14px; border:1.5px solid var(--line); background:var(--panel2); color:var(--text); font-weight:700; font-size:0.92rem; cursor:pointer; text-decoration:none; font-family:inherit; }
+  .sheet .btn.pri{ background:#fff4ea; border-color:#ffd6b0; color:var(--accent2); }
   .hidden{ display:none !important; }
 </style>
 </head>
 <body>
 <header>
-  <div>
+  <button class="hbtn" id="menuBtn" aria-label="Daha fazlası">☰</button>
+  <div class="ttl">
     <h1>🎣 Balık Takvimi</h1>
-    <div class="sub">Biga · Karabiga · Bozcaada — kıyı & tekne</div>
+    <div class="sub">Biga · Karabiga · Bozcaada</div>
   </div>
-  <button class="iconbtn" id="refreshBtn">↻ Yenile</button>
+  <button class="hbtn" id="refreshBtn" aria-label="Yenile">↻</button>
 </header>
 
 <div class="wrap">
@@ -143,6 +181,7 @@
   <div class="status" id="status"></div>
   <div class="info hidden" id="offlineInfo"></div>
 
+  <section class="page active" data-page="home">
   <div class="card manual hidden" id="manualCard">
     <h2>✍️ Elle koşul gir</h2>
     <div class="small muted">Canlı veri alınamadığında kullan: Windy veya MGM'den bakıp değerleri gir.</div>
@@ -171,6 +210,8 @@
     <input type="range" id="mSst" min="6" max="28" value="16">
   </div>
 
+
+  <div class="card hero" id="heroCard"></div>
   <div class="card" id="bestCard">
     <h2>⭐ Önümüzdeki 7 günün en iyi zamanları</h2>
     <div class="seg" id="bestSeg">
@@ -185,23 +226,14 @@
     </div>
   </div>
 
-  <div class="card" id="detailCard">
-    <div class="detail-head">
-      <div><div class="t" id="dTime">—</div><div class="d" id="dDate">—</div></div>
-      <div class="d" id="dMoon" style="text-align:right">—</div>
-    </div>
-    <div class="scores">
-      <div class="scorebox"><div class="lab">Kıyıdan</div><div class="big" id="sShore">—</div><div class="verdict" id="vShore">—</div></div>
-      <div class="scorebox"><div class="lab">Tekneden</div><div class="big" id="sBoat">—</div><div class="verdict" id="vBoat">—</div></div>
-    </div>
-    <div class="cond" id="condGrid"></div>
-    <div id="warnBox"></div>
-    <div class="seg" style="margin-top:12px" id="detailSeg">
-      <button data-mode="shore" class="on">Kıyıdan nereye?</button>
-      <button data-mode="boat">Tekneyle nereye?</button>
-    </div>
-    <div id="spotList"></div>
+
+  <div class="tiles">
+    <button class="tile" data-go="map"><span class="ic" style="background:#e3f1fb">🗺️</span><b>Meraları Gör</b><small>Harita ve mera puanları</small></button>
+    <button class="tile" data-go="ai"><span class="ic" style="background:#fff0e0">🤖</span><b>Balık Danışmanı</b><small>Yapay zekâ ile sor</small></button>
+    <button class="tile" data-go="forecast"><span class="ic" style="background:#e2f6f3">🌊</span><b>Hava ve Deniz</b><small>Rüzgâr, dalga, basınç</small></button>
+    <button class="tile" data-go="log"><span class="ic" style="background:#f1eafc">📓</span><b>Av Günlüğüm</b><small>Kayıtlar ve istatistik</small></button>
   </div>
+  <button class="cta" id="ctaLog"><span class="ic2">📝</span><span><b>Av Kaydet</b><small>Bugünkü çıkışını günlüğe ekle</small></span><span class="chev">›</span></button>
 
   <div class="card" id="favCard">
     <h2>⭐ Favori meralarım</h2>
@@ -211,9 +243,10 @@
     </div>
   </div>
 
+  </section>
+  <section class="page" data-page="map">
   <div class="card" id="mapCard">
-    <h2>🗺️ Mera haritası</h2>
-    <div class="small muted" style="margin-bottom:8px">Pin rengi ve sayı, seçili saatteki mera puanıdır. Dokununca ayrıntı açılır.</div>
+    <div class="small muted" style="margin-bottom:8px">Pin rengi ve sayı, seçili saatteki mera puanıdır. Pine dokununca ayrıntı alttan açılır.</div>
     <div id="map"></div>
     <div class="small muted" id="mapNote" style="margin-top:8px; line-height:1.5"></div>
     <details style="margin-top:10px">
@@ -236,6 +269,26 @@
     </details>
   </div>
 
+  </section>
+  <section class="page" data-page="forecast">
+  <div class="card" id="detailCard">
+    <div class="detail-head">
+      <div><div class="t" id="dTime">—</div><div class="d" id="dDate">—</div></div>
+      <div class="d" id="dMoon" style="text-align:right">—</div>
+    </div>
+    <div class="scores">
+      <div class="scorebox"><div class="lab">Kıyıdan</div><div class="big" id="sShore">—</div><div class="verdict" id="vShore">—</div></div>
+      <div class="scorebox"><div class="lab">Tekneden</div><div class="big" id="sBoat">—</div><div class="verdict" id="vBoat">—</div></div>
+    </div>
+    <div class="cond" id="condGrid"></div>
+    <div id="warnBox"></div>
+    <div class="seg" style="margin-top:12px" id="detailSeg">
+      <button data-mode="shore" class="on">Kıyıdan nereye?</button>
+      <button data-mode="boat">Tekneyle nereye?</button>
+    </div>
+    <div id="spotList"></div>
+  </div>
+
   <div class="card">
     <h2>📊 Saatlik plan (dokun → detay)</h2>
     <div class="seg" id="stripSeg">
@@ -253,6 +306,39 @@
   </div>
 
 
+  </section>
+  <section class="page" data-page="ai">
+  <div class="card" id="aiCard">
+    <h2>🤖 Balık Danışmanı <small class="muted" style="font-weight:500">(ücretsiz yapay zekâ)</small></h2>
+    <div class="small muted" id="aiHint"></div>
+    <details id="aiSetup" style="margin-top:8px">
+      <summary>⚙️ Kurulum (bir kez)</summary>
+      <div class="form">
+        <div class="small" style="line-height:1.6;margin-top:8px">1) <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> adresinden anahtar oluştur (ücretsiz modelde ücret çıkmaz). 2) Aşağıya yapıştırıp kaydet.</div>
+        <label>OpenRouter anahtarı</label>
+        <input type="password" id="aiKey" autocomplete="off" placeholder="sk-or-...">
+        <label>Model (yalnızca ücretsiz, adı :free ile biten)</label>
+        <input type="text" id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="save" id="aiSave">Kaydet</button>
+        <button class="save ghost" id="aiClear">Anahtarı sil</button>
+        <div class="small muted" style="margin-top:6px; line-height:1.5">Anahtar yalnızca bu telefonda saklanır, koda ya da GitHub'a yazılmaz. Sorun ve özet av koşulları (konumun değil, bölge adı ve hava/deniz özeti) OpenRouter'a ve ücretsiz modelin sağlayıcısına (NVIDIA) gider. Günde en fazla 30 soru sorulur; ücretsiz kotayı korumak için.</div>
+      </div>
+    </details>
+    <div class="form">
+      <label>Sorun</label>
+      <input type="text" id="aiQ" maxlength="300" placeholder="ör. Bu akşam nereye gideyim?">
+      <div class="actions" id="aiChips">
+        <button class="iconbtn" data-q="Şimdi balığa gitmeli miyim? Nereye ve ne ile?">Şimdi gitmeli miyim?</button>
+        <button class="iconbtn" data-q="Bu hafta en iyi gün ve saat hangisi, neden?">Bu hafta en iyisi?</button>
+        <button class="iconbtn" data-q="Seçili saatin puanı neden bu kadar?">Puan neden?</button>
+      </div>
+      <button class="save" id="aiAsk">Sor</button>
+    </div>
+    <div id="aiOut" class="aiout hidden"></div>
+  </div>
+
+  </section>
+  <section class="page" data-page="log">
   <div class="card" id="logCard">
     <h2>📓 Av günlüğüm</h2>
     <details id="logDetails">
@@ -289,35 +375,9 @@
     </details>
   </div>
 
-  <div class="card" id="aiCard">
-    <h2>🤖 Balık Danışmanı <small class="muted" style="font-weight:500">(ücretsiz yapay zekâ)</small></h2>
-    <div class="small muted" id="aiHint"></div>
-    <details id="aiSetup" style="margin-top:8px">
-      <summary>⚙️ Kurulum (bir kez)</summary>
-      <div class="form">
-        <div class="small" style="line-height:1.6;margin-top:8px">1) <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> adresinden anahtar oluştur (ücretsiz modelde ücret çıkmaz). 2) Aşağıya yapıştırıp kaydet.</div>
-        <label>OpenRouter anahtarı</label>
-        <input type="password" id="aiKey" autocomplete="off" placeholder="sk-or-...">
-        <label>Model (yalnızca ücretsiz, adı :free ile biten)</label>
-        <input type="text" id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false">
-        <button class="save" id="aiSave">Kaydet</button>
-        <button class="save ghost" id="aiClear">Anahtarı sil</button>
-        <div class="small muted" style="margin-top:6px; line-height:1.5">Anahtar yalnızca bu telefonda saklanır, koda ya da GitHub'a yazılmaz. Sorun ve özet av koşulları (konumun değil, bölge adı ve hava/deniz özeti) OpenRouter'a ve ücretsiz modelin sağlayıcısına (NVIDIA) gider. Günde en fazla 30 soru sorulur; ücretsiz kotayı korumak için.</div>
-      </div>
-    </details>
-    <div class="form">
-      <label>Sorun</label>
-      <input type="text" id="aiQ" maxlength="300" placeholder="ör. Bu akşam nereye gideyim?">
-      <div class="actions" id="aiChips">
-        <button class="iconbtn" data-q="Şimdi balığa gitmeli miyim? Nereye ve ne ile?">Şimdi gitmeli miyim?</button>
-        <button class="iconbtn" data-q="Bu hafta en iyi gün ve saat hangisi, neden?">Bu hafta en iyisi?</button>
-        <button class="iconbtn" data-q="Seçili saatin puanı neden bu kadar?">Puan neden?</button>
-      </div>
-      <button class="save" id="aiAsk">Sor</button>
-    </div>
-    <div id="aiOut" class="aiout hidden"></div>
-  </div>
-
+  </section>
+  <section class="page" data-page="more">
+    <div class="pagetitle">Daha fazlası</div>
   <div class="card">
     <details>
       <summary>🐟 Tür rehberi: yem, takım, yöntem</summary>
@@ -342,12 +402,22 @@
       </div>
     </details>
   </div>
-</div>
 
-<footer>
+  <footer>
   Hava ve deniz verisi: Open-Meteo (ücretsiz, anahtarsız). Puanlar hobi amaçlı tahmindir; resmi uyarıların yerini tutmaz.<br>
   Tekneyle çıkmadan önce MGM deniz uyarılarına bak, can yeleği giy, dönüş saatini birine haber ver.
 </footer>
+  </section>
+</div>
+
+<nav class="nav" id="nav">
+  <button data-go="home" class="on"><i>🏠</i><span>Ana Sayfa</span></button>
+  <button data-go="map"><i>🗺️</i><span>Harita</span></button>
+  <button data-go="forecast"><i>📊</i><span>Tahmin</span></button>
+  <button data-go="ai"><i>🤖</i><span>Danışman</span></button>
+  <button data-go="log"><i>📓</i><span>Günlük</span></button>
+</nav>
+<div class="sheet" id="sheet" role="dialog" aria-label="Mera ayrıntısı"></div>
 
 <script src="leaflet/leaflet.js"></script>
 <script>
@@ -689,7 +759,7 @@ function speciesScore(key, ctx){
 // CORE-END
 
 // ================= UI / data =================
-let state = { loc:"karabiga", data:{}, sel:null, bestMode:"shore", stripMode:"shore", detailMode:"shore", source:{}, manual:false };
+let state = { page:"home", mapDirty:true, loc:"karabiga", data:{}, sel:null, bestMode:"shore", stripMode:"shore", detailMode:"shore", source:{}, manual:false };
 
 function lsGet(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function lsSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
@@ -1286,6 +1356,72 @@ function renderCustomList(){
   el("customList").querySelectorAll("[data-cdel]").forEach(b => b.addEventListener("click", () => customDelete(b.dataset.cdel)));
 }
 
+// ---------- sayfalar, ana sayfa kartı, mera detayı ----------
+function setSeg(id, key, mode){
+  state[key] = mode;
+  el(id).querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.mode === mode));
+}
+function showPage(name){
+  state.page = name;
+  document.querySelectorAll(".page").forEach(pg => pg.classList.toggle("active", pg.dataset.page === name));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+  closeSheet();
+  window.scrollTo(0, 0);
+  if (name === "map"){ renderMap(); if (map) setTimeout(() => map.invalidateSize(), 60); }
+}
+function renderHero(){
+  const box = el("heroCard");
+  const h = currentHour();
+  if (!h){ box.innerHTML = '<div class="small muted">Canlı veri bekleniyor…</div>'; box.onclick = null; return; }
+  const L = LOCS[state.loc];
+  const cands = ["shore", "boat"].map(m => { const r = bestSpotFor(h, m)[0]; return r ? { m, r } : null; }).filter(Boolean).sort((a, b) => b.r.score - a.r.score);
+  if (!cands.length){ box.innerHTML = '<div class="small muted">Mera bulunamadı.</div>'; box.onclick = null; return; }
+  const top = cands[0], sp = top.r.spot;
+  const vc = verdict(top.r.score)[1];
+  let bestLine = "";
+  const hours = state.data[state.loc];
+  if (hours && !state.manual){
+    const todayH = hours.filter(x => x.day === h.day && x.t >= Date.now() - 3600000);
+    if (todayH.length){
+      const b = todayH.reduce((a, c) => c[top.m] > a[top.m] ? c : a);
+      bestLine = "En iyi saat " + fmtTime(b.t - 3600000) + "–" + fmtTime(b.t + 3600000) + " · " + b[top.m] + "/100";
+    }
+  }
+  const fish = top.r.species.slice(0, 3).map(f => SPECIES[f.k].ad).join(", ");
+  const label = (state.sel && !state.manual ? fmtDay(h.t) + " " + fmtTime(h.t) : "BUGÜN") + " · " + L.name;
+  box.innerHTML = '<div class="lab">' + esc(label.toLocaleUpperCase("tr-TR")) + '</div>' +
+    '<div class="row"><div class="av">' + (top.m === "boat" ? "⛵" : "🎣") + '</div>' +
+    '<div class="nm">' + esc(sp.name.replace(/\(.*?\)/g, "").trim()) + '<small>' + (top.m === "boat" ? "Tekneden" : "Kıyıdan") + ' · en iyi mera</small></div>' +
+    '<div class="sc"><span style="color:' + vc + '">' + top.r.score + '</span><small>/100</small><em>' + (state.sel && !state.manual ? "Seçili saat" : "Şu an") + '</em></div></div>' +
+    (bestLine ? '<div class="bt">' + esc(bestLine) + '</div>' : "") +
+    (fish ? '<div class="fs">Öne çıkan: ' + esc(fish) + '</div>' : "");
+  box.onclick = () => openSheet(sp, top.r);
+}
+function closeSheet(){ el("sheet").classList.remove("open"); }
+function openSheet(s, r){
+  const sh = el("sheet");
+  const score = r ? r.score : null;
+  const vt = score != null ? verdict(score) : ["Veri yok", "#6b7a88"];
+  const fish = r ? r.species.slice(0, 5) : [];
+  const q = s.ll ? s.ll[0] + "," + s.ll[1] : spotQuery(s, state.loc);
+  const on = favGet().includes(s.id);
+  sh.innerHTML = '<div class="grab"></div>' +
+    '<div class="sh"><div class="av">' + (s.type === "boat" ? "⛵" : "🎣") + '</div><div class="nm">' + esc(s.name) +
+    '<small>' + (s.type === "boat" ? "Tekneden" : "Kıyıdan") + (s.ap ? " · konum yaklaşık" : "") + (s.custom ? " · senin merân" : "") + '</small></div>' +
+    '<button class="close" data-sclose>Kapat</button></div>' +
+    '<div class="txt"><b style="color:' + vt[1] + '">' + (score != null ? score + "/100 · " : "") + esc(vt[0]) + '</b><br>' +
+    (r && r.why.length ? esc(r.why.join(" · ")) + "<br>" : "") + esc(s.note) + '</div>' +
+    (fish.length ? '<div class="small muted">Bu saatte öne çıkan türler</div><div class="chips">' + fish.map(f => '<span class="chip">' + esc(SPECIES[f.k].ad) + '</span>').join("") + '</div>' : "") +
+    spotStatHtml(s.id) +
+    '<button class="btn pri" data-sgo>📊 Av skorunu gör</button>' +
+    '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q) + '&travelmode=driving">🧭 Yol tarifi</a>' +
+    '<button class="btn" data-sfav>' + (on ? "★ Favoriden çıkar" : "☆ Favoriye ekle") + '</button>';
+  sh.querySelector("[data-sclose]").addEventListener("click", closeSheet);
+  sh.querySelector("[data-sgo]").addEventListener("click", () => { setSeg("detailSeg", "detailMode", s.type); renderDetail(); showPage("forecast"); });
+  sh.querySelector("[data-sfav]").addEventListener("click", () => { favToggle(s.id); openSheet(s, r); });
+  sh.classList.add("open");
+}
+
 // ---------- harita ----------
 let map = null, mapLayer = null, mapLoc = null;
 function pinHtml(score, mine){
@@ -1305,6 +1441,8 @@ function renderMap(){
     note += "Haritada konumu doğrulanamayan meralar (puanlarıyla): " + unplaced.map(x => esc(x.s.name.replace(/\(.*?\)/g, "").trim()) + (x.r ? " " + x.r.score : "")).join(" · ") + ". Kendi meranı ekleyerek konum verebilirsin.";
   }
   el("mapNote").innerHTML = note;
+  if (state.page !== "map"){ state.mapDirty = true; return; }
+  state.mapDirty = false;
   if (!window.L){ el("map").innerHTML = '<div class="small muted" style="padding:14px">Harita bileşeni yüklenemedi (çevrimdışı olabilirsin). Meralar yukarıdaki listelerde.</div>'; return; }
   if (!map){
     map = window.L.map("map", { zoomControl: true, attributionControl: true });
@@ -1317,16 +1455,7 @@ function renderMap(){
     const score = r ? r.score : 0;
     const icon = window.L.divIcon({ className: "", html: pinHtml(r ? score : "–", s.custom), iconSize: [40, 40], iconAnchor: [20, 20] });
     const mk = window.L.marker(s.ll, { icon, title: s.name });
-    const fish = r && r.species[0] ? SPECIES[r.species[0].k].ad : "";
-    const q = s.ll[0] + "," + s.ll[1];
-    const pop = document.createElement("div");
-    pop.innerHTML = "<b>" + esc(s.name) + "</b><br>" + (r ? "Puan " + r.score + " · " + esc(verdict(r.score)[0]) : "Puan yok (veri bekleniyor)") + (fish ? "<br>🎯 " + esc(fish) : "") +
-      (s.ap ? "<br><i>Konum yaklaşık</i>" : "") + '<br><a href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q) + '&travelmode=driving" target="_blank" rel="noopener">🧭 Yol tarifi</a>';
-    const star = document.createElement("button");
-    star.className = "star"; star.textContent = favGet().includes(s.id) ? "★" : "☆"; star.setAttribute("aria-label", "Favori");
-    star.addEventListener("click", () => favToggle(s.id));
-    pop.appendChild(document.createElement("br")); pop.appendChild(star);
-    mk.bindPopup(pop);
+    mk.on("click", () => openSheet(s, r));
     mk.addTo(mapLayer);
     pts.push(s.ll);
   });
@@ -1460,7 +1589,7 @@ function renderAll(){
   renderStatus();
   el("bestCard").classList.toggle("hidden", state.manual);
   el("manualCard").classList.toggle("hidden", !state.manual);
-  renderBest(); renderStrips(); renderDetail(); renderFavs(); renderGuides();
+  renderHero(); renderBest(); renderStrips(); renderDetail(); renderFavs(); renderGuides();
   if (el("logForm").dataset.loc !== state.loc) fillLogForm();
   renderLog(); renderCheck(); renderCustomList(); renderMap();
   el("days").closest(".card").classList.toggle("hidden", state.manual);
@@ -1522,6 +1651,9 @@ function init(){
     downloadFile("av-saatleri.ics", ics, "text/calendar;charset=utf-8");
     toast("Takvim dosyası hazır — açılınca Ekle'ye dokun");
   });
+  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => showPage(b.dataset.go)));
+  el("menuBtn").addEventListener("click", () => showPage("more"));
+  el("ctaLog").addEventListener("click", () => { showPage("log"); el("logDetails").open = true; });
   el("shareBtn").addEventListener("click", shareBest);
   el("shareImgBtn").addEventListener("click", shareImage);
   el("favIcsBtn").addEventListener("click", () => {

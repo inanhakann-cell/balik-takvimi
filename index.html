@@ -94,6 +94,24 @@
   .val{ color:var(--accent2); font-weight:700; }
   footer{ text-align:center; color:var(--muted); font-size:0.72rem; margin:18px 10px 0; line-height:1.6; }
   a{ color:var(--accent2); }
+  .actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .actions .iconbtn{ flex:1; text-align:center; }
+  .star{ background:none; border:none; font-size:1.35rem; line-height:1; color:var(--accent2); cursor:pointer; padding:2px 4px; }
+  .links{ display:flex; gap:14px; flex-wrap:wrap; margin-top:8px; }
+  .form label{ font-size:0.8rem; color:var(--muted); display:block; margin:10px 0 4px; }
+  .form input, .form select{ width:100%; background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px; font-size:16px; }
+  .form .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .form button.save{ width:100%; margin-top:12px; background:var(--accent); color:#06201c; font-weight:700; border:none; border-radius:12px; padding:11px; font-size:0.95rem; cursor:pointer; }
+  .stat{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:10px 0; }
+  .stat div{ background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:7px 8px; font-size:0.72rem; color:var(--muted); text-align:center; }
+  .stat div b{ display:block; color:var(--text); font-size:1.05rem; margin-top:2px; }
+  .logrow{ display:flex; justify-content:space-between; gap:8px; align-items:flex-start; border-top:1px dashed var(--line); padding:8px 0; font-size:0.82rem; line-height:1.4; }
+  .logrow .m{ color:var(--muted); font-size:0.76rem; }
+  .xbtn{ background:none; border:none; color:var(--muted); font-size:1rem; cursor:pointer; padding:0 4px; }
+  .chk{ display:flex; gap:10px; align-items:center; padding:9px 0; border-top:1px dashed var(--line); font-size:0.88rem; }
+  .chk input{ width:20px; height:20px; accent-color:var(--accent); }
+  .chk.done span{ color:var(--muted); text-decoration:line-through; }
+  .toast{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#eaf2f6; color:#06201c; padding:10px 16px; border-radius:20px; font-size:0.85rem; font-weight:700; z-index:50; box-shadow:0 4px 18px rgba(0,0,0,.4); }
   .hidden{ display:none !important; }
 </style>
 </head>
@@ -150,6 +168,10 @@
       <button data-mode="boat">Tekneden</button>
     </div>
     <div class="best-list" id="bestList"></div>
+    <div class="actions">
+      <button class="iconbtn" id="icsBtn">📅 Takvime ekle (1 saat önce hatırlatır)</button>
+      <button class="iconbtn" id="shareBtn">📤 Paylaş</button>
+    </div>
   </div>
 
   <div class="card" id="detailCard">
@@ -170,6 +192,11 @@
     <div id="spotList"></div>
   </div>
 
+  <div class="card" id="favCard">
+    <h2>⭐ Favori meralarım</h2>
+    <div id="favList"></div>
+  </div>
+
   <div class="card">
     <h2>📊 Saatlik plan (dokun → detay)</h2>
     <div class="seg" id="stripSeg">
@@ -186,6 +213,42 @@
     </div>
   </div>
 
+
+  <div class="card" id="logCard">
+    <h2>📓 Av günlüğüm</h2>
+    <details id="logDetails">
+      <summary>＋ Av kaydet</summary>
+      <div class="form" id="logForm" data-loc="">
+        <label>Mera</label>
+        <select id="lSpot"></select>
+        <label>Tür</label>
+        <select id="lSpecies"></select>
+        <div class="row2">
+          <div><label>Adet</label><input type="number" id="lCount" min="0" max="999" value="1" inputmode="numeric"></div>
+          <div><label>En büyük boy (cm)</label><input type="number" id="lSize" min="0" max="300" placeholder="isteğe bağlı" inputmode="numeric"></div>
+        </div>
+        <label>Yem / sahte yem</label>
+        <input type="text" id="lBait" maxlength="60" placeholder="ör. 9 cm silikon, karides, mamun">
+        <label>Not</label>
+        <input type="text" id="lNote" maxlength="120" placeholder="isteğe bağlı">
+        <button class="save" id="lSave">Kaydet</button>
+        <div class="small muted" style="margin-top:6px">Kayıt şu anki zamanla ve uygulamanın o saatteki puanıyla saklanır. "Balık tutmadım" seçersen boş çıkış olarak sayılır.</div>
+      </div>
+    </details>
+    <div id="logStats"></div>
+    <div id="logList"></div>
+    <div class="actions" id="logActions">
+      <button class="iconbtn" id="logExport">⬇️ CSV olarak indir (yedek)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <details id="checkDetails">
+      <summary id="checkSummary">🎒 Çıkmadan önce kontrol listesi</summary>
+      <div id="checkList" style="margin-top:6px"></div>
+      <div class="actions"><button class="iconbtn" id="checkReset">Listeyi sıfırla</button></div>
+    </details>
+  </div>
 
   <div class="card">
     <details>
@@ -655,8 +718,8 @@ function pickBest(hours, mode, n){
   return out;
 }
 
-function bestSpotFor(h, mode){
-  const L = LOCS[state.loc];
+function bestSpotFor(h, mode, locKey){
+  const L = LOCS[locKey || state.loc];
   const base = { shore: h.shore, boat: h.boat };
   const spots = L.spots.filter(s => s.type === mode).map(s => {
     const r = spotScore(s, h, base);
@@ -700,7 +763,7 @@ function renderBest(){
   }).join("") || '<div class="small muted">Önümüzdeki günlerde uygun pencere yok.</div>';
   el("bestList").querySelectorAll(".best").forEach(b => b.addEventListener("click", () => {
     selectHour(+b.dataset.t); el("detailSeg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.mode === state.bestMode));
-    state.detailMode = state.bestMode; renderDetail(); el("detailCard").scrollIntoView({behavior:"smooth", block:"start"});
+    state.detailMode = state.bestMode; renderDetail(); renderFavs(); el("detailCard").scrollIntoView({behavior:"smooth", block:"start"});
   }));
 }
 
@@ -725,7 +788,7 @@ function renderStrips(){
   });
   el("days").innerHTML = html;
   el("days").querySelectorAll(".c[data-t]").forEach(c => c.addEventListener("click", () => {
-    selectHour(+c.dataset.t); renderStrips(); renderDetail(); el("detailCard").scrollIntoView({behavior:"smooth", block:"start"});
+    selectHour(+c.dataset.t); renderStrips(); renderDetail(); renderFavs(); el("detailCard").scrollIntoView({behavior:"smooth", block:"start"});
   }));
 }
 
@@ -780,13 +843,232 @@ function renderDetail(){
         (j === 0 ? '<div class="k">İpucu</div><div>' + esc(S.tip) + '</div>' : "") +
         '</div></div>';
     });
-    const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(sp.name.replace(/\(.*?\)/g, "") + " " + (state.loc === "bozcaada" ? "Bozcaada" : "Biga Çanakkale"));
     return '<div class="spot"><div class="top"><div><div class="name">' + (idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : "🥉 ") + esc(sp.name) + '</div>' +
       '<div class="why">' + r.why.map(esc).join(" · ") + (r.why.length ? "<br>" : "") + esc(sp.note) + '</div></div>' +
-      '<span class="pill" style="background:' + vc + '33;color:' + vc + '">' + r.score + ' · ' + vt + '</span></div>' +
-      fishHtml +
-      '<div style="margin-top:8px"><a class="maplink" href="' + maps + '" target="_blank" rel="noopener">📍 Haritada aç</a></div></div>';
+      '<div style="display:flex;align-items:center;gap:4px"><span class="pill" style="background:' + vc + '33;color:' + vc + '">' + r.score + ' · ' + vt + '</span>' + starBtn(sp.id) + '</div></div>' +
+      fishHtml + linksHtml(sp, state.loc) + '</div>';
   }).join("");
+  wireStars(el("spotList"));
+}
+
+// ---------- favoriler, yol tarifi ----------
+function spotQuery(sp, locKey){
+  return sp.name.replace(/\(.*?\)/g, "").trim() + " " + (locKey === "bozcaada" ? "Bozcaada" : "Biga Çanakkale");
+}
+function linksHtml(sp, locKey){
+  const q = encodeURIComponent(spotQuery(sp, locKey));
+  return '<div class="links"><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=' + q + '" target="_blank" rel="noopener">📍 Haritada aç</a>' +
+    '<a class="maplink" href="https://www.google.com/maps/dir/?api=1&destination=' + q + '&travelmode=driving" target="_blank" rel="noopener">🧭 Yol tarifi</a></div>';
+}
+function favGet(){ const f = lsGet("bt_fav"); return Array.isArray(f) ? f : []; }
+function starBtn(id){
+  const on = favGet().includes(id);
+  return '<button class="star" data-fav="' + esc(id) + '" aria-label="' + (on ? "Favoriden çıkar" : "Favoriye ekle") + '">' + (on ? "★" : "☆") + '</button>';
+}
+function wireStars(root){
+  root.querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", () => favToggle(b.dataset.fav)));
+}
+function favToggle(id){
+  const f = favGet(), i = f.indexOf(id);
+  if (i >= 0) f.splice(i, 1); else f.push(id);
+  lsSet("bt_fav", f);
+  renderDetail(); renderFavs();
+}
+function renderFavs(){
+  const fav = favGet();
+  const L = LOCS[state.loc];
+  const h = currentHour();
+  const mine = L.spots.filter(s => fav.includes(s.id));
+  let html = "";
+  if (!fav.length) html = '<div class="small muted">Mera kartındaki ☆ düğmesiyle favori ekle; burada anlık puanlarını görürsün.</div>';
+  if (mine.length && h) html += '<div class="small muted">Seçili saat: ' + fmtDay(h.t) + ' ' + fmtTime(h.t) + '</div>';
+  mine.forEach(s => {
+    const r = h ? bestSpotFor(h, s.type).find(x => x.spot.id === s.id) : null;
+    const [vt, vc] = r ? verdict(r.score) : ["—", "#9fb6c4"];
+    const fish = r && r.species[0] ? SPECIES[r.species[0].k].ad : "";
+    html += '<div class="spot"><div class="top"><div><div class="name">' + (s.type === "boat" ? "⛵ " : "🧍 ") + esc(s.name) + '</div>' +
+      '<div class="why">' + (fish ? "Hedef: " + esc(fish) + " · " : "") + esc(s.note) + '</div></div>' +
+      '<div style="display:flex;align-items:center;gap:4px"><span class="pill" style="background:' + vc + '33;color:' + vc + '">' + (r ? r.score + " · " + vt : "—") + '</span>' + starBtn(s.id) + '</div></div>' +
+      linksHtml(s, state.loc) + '</div>';
+  });
+  Object.keys(LOCS).filter(k => k !== state.loc).forEach(k => {
+    LOCS[k].spots.filter(s => fav.includes(s.id)).forEach(s => {
+      html += '<div class="spot"><div class="top"><div><div class="name">' + esc(s.name) + '</div><div class="why">' + esc(LOCS[k].name) + ' sekmesine geçince puanı görünür.</div></div>' + starBtn(s.id) + '</div>' + linksHtml(s, k) + '</div>';
+    });
+  });
+  el("favList").innerHTML = html;
+  wireStars(el("favList"));
+}
+
+// ---------- takvim (.ics) ve paylaşım ----------
+function toast(msg){
+  let t = document.querySelector(".toast");
+  if (!t){ t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
+  t.textContent = msg;
+  clearTimeout(toast.tm);
+  toast.tm = setTimeout(() => t.remove(), 2600);
+}
+function downloadFile(name, text, type){
+  const blob = new Blob([text], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+function icsEscape(s){ return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+function icsDate(ms){ return new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+function bestWindows(){
+  const hours = state.data[state.loc];
+  if (!hours) return [];
+  return pickBest(hours, state.bestMode, 4).map(h => {
+    const sp = bestSpotFor(h, state.bestMode)[0];
+    const fish = sp && sp.species[0] ? SPECIES[sp.species[0].k].ad : "";
+    return { h, sp, fish };
+  });
+}
+function buildICS(){
+  const L = LOCS[state.loc], mode = state.bestMode;
+  const wins = bestWindows();
+  if (!wins.length) return null;
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Balik Takvimi//TR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  wins.forEach(({ h, sp, fish }) => {
+    lines.push("BEGIN:VEVENT",
+      "UID:bt-" + state.loc + "-" + mode + "-" + h.t + "@balik-takvimi",
+      "DTSTAMP:" + icsDate(Date.now()),
+      "DTSTART:" + icsDate(h.t - 3600000),
+      "DTEND:" + icsDate(h.t + 3600000),
+      "SUMMARY:" + icsEscape("🎣 Altın av saati · " + L.name + " · " + h[mode] + "/100"),
+      "DESCRIPTION:" + icsEscape((mode === "shore" ? "Kıyıdan" : "Tekneden") + " · " + (sp ? sp.spot.name : "") + (fish ? " · hedef: " + fish : "") + " · rüzgâr " + Math.round(h.wind) + " km/sa " + windName(h.dir) + " · dalga " + Math.round(h.waveUsed) + " cm"),
+      "LOCATION:" + icsEscape(sp ? sp.spot.name : L.name),
+      "BEGIN:VALARM", "TRIGGER:-PT60M", "ACTION:DISPLAY", "DESCRIPTION:" + icsEscape("Av saati 1 saat sonra başlıyor"), "END:VALARM",
+      "END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}
+function shareText(){
+  const L = LOCS[state.loc];
+  const wins = bestWindows();
+  if (!wins.length) return null;
+  return "🎣 " + L.name + " — " + (state.bestMode === "shore" ? "kıyıdan" : "tekneden") + " en iyi zamanlar\n" +
+    wins.map(({ h, sp, fish }) => "• " + fmtDay(h.t) + " " + fmtTime(h.t - 3600000) + "–" + fmtTime(h.t + 3600000) + " · " + h[state.bestMode] + "/100" + (sp ? " · " + sp.spot.name : "") + (fish ? " · " + fish : "")).join("\n") +
+    "\nhttps://inanhakann-cell.github.io/balik-takvimi/";
+}
+async function shareBest(){
+  const text = shareText();
+  if (!text){ toast("Önce canlı veri gerekli"); return; }
+  if (navigator.share){
+    try { await navigator.share({ text }); return; } catch(e){ if (e && e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(text); toast("Panoya kopyalandı"); } catch(e){ toast("Paylaşılamadı"); }
+}
+
+// ---------- av günlüğü ----------
+const BUCKETS = { safak:"Şafak (04–08)", gunduz:"Gündüz (08–17)", aksam:"Akşamüstü (17–21)", gece:"Gece (21–04)" };
+function bucketOf(ms){
+  const h = localHour(ms);
+  return h >= 4 && h < 8 ? "safak" : h >= 8 && h < 17 ? "gunduz" : h >= 17 && h < 21 ? "aksam" : "gece";
+}
+function logGet(){ const l = lsGet("bt_log"); return Array.isArray(l) ? l : []; }
+function spotById(id){ for (const k of Object.keys(LOCS)){ const s = LOCS[k].spots.find(x => x.id === id); if (s) return s; } return null; }
+function fillLogForm(){
+  const L = LOCS[state.loc];
+  el("lSpot").innerHTML = '<option value="">Diğer / belirtmiyorum</option>' + L.spots.map(s => '<option value="' + esc(s.id) + '">' + (s.type === "boat" ? "⛵ " : "🧍 ") + esc(s.name) + '</option>').join("");
+  const keys = Array.from(new Set(L.spots.flatMap(s => s.species)));
+  el("lSpecies").innerHTML = '<option value="none">— Balık tutmadım —</option>' + keys.map(k => '<option value="' + esc(k) + '">' + esc(SPECIES[k].ad) + '</option>').join("") + '<option value="diger">Diğer tür</option>';
+  el("lSpecies").value = keys[0] || "none";
+  el("logForm").dataset.loc = state.loc;
+}
+function saveLog(){
+  const now = Date.now();
+  const spotId = el("lSpot").value;
+  const sp = spotId ? spotById(spotId) : null;
+  const mode = sp ? sp.type : state.detailMode;
+  const hours = state.data[state.loc];
+  const nowH = now - (now % 3600000);
+  const hh = hours ? hours.find(x => x.t === nowH) : null;
+  let n = Math.max(0, Math.min(999, parseInt(el("lCount").value, 10) || 0));
+  let species = el("lSpecies").value;
+  if (species === "none") n = 0;
+  const size = parseInt(el("lSize").value, 10);
+  const entry = {
+    id: now, t: now, loc: state.loc, spot: spotId, species, n, mode,
+    size: size > 0 ? size : null,
+    bait: el("lBait").value.trim().slice(0, 60),
+    note: el("lNote").value.trim().slice(0, 120),
+    score: hh ? hh[mode] : null,
+    b: bucketOf(now)
+  };
+  const log = logGet(); log.unshift(entry); lsSet("bt_log", log.slice(0, 500));
+  el("lCount").value = "1"; el("lSize").value = ""; el("lBait").value = ""; el("lNote").value = "";
+  el("logDetails").open = false;
+  renderLog(); toast("Kaydedildi");
+}
+function logDelete(id){
+  if (!confirm("Bu kayıt silinsin mi?")) return;
+  lsSet("bt_log", logGet().filter(e => e.id !== id));
+  renderLog();
+}
+function avg(a){ return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; }
+function groupAvg(log, keyFn){
+  const g = {};
+  log.forEach(e => { const k = keyFn(e); if (k) (g[k] = g[k] || []).push(e.n); });
+  return Object.keys(g).map(k => ({ k, avg: avg(g[k]), outings: g[k].length, total: g[k].reduce((x, y) => x + y, 0) }));
+}
+function renderLog(){
+  const log = logGet();
+  if (!log.length){
+    el("logStats").innerHTML = '<div class="small muted" style="margin-top:8px">Henüz kayıt yok. Çıkışlarını kaydettikçe en verimli saat, mera ve yemi burada göreceksin.</div>';
+    el("logList").innerHTML = ""; el("logActions").classList.add("hidden"); return;
+  }
+  el("logActions").classList.remove("hidden");
+  const total = log.reduce((s, e) => s + e.n, 0);
+  const empty = log.filter(e => e.n === 0).length;
+  const bySp = {}; log.forEach(e => { if (e.n > 0) bySp[e.species] = (bySp[e.species] || 0) + e.n; });
+  const topSp = Object.keys(bySp).sort((a, b) => bySp[b] - bySp[a]).slice(0, 3).map(k => (SPECIES[k] ? SPECIES[k].ad : "Diğer") + " " + bySp[k]);
+  const buckets = groupAvg(log, e => e.b).sort((a, b) => b.avg - a.avg);
+  const spots = groupAvg(log, e => e.spot).sort((a, b) => b.avg - a.avg);
+  const baitMap = {}; log.forEach(e => { if (e.bait && e.n > 0){ const k = e.bait.toLowerCase(); baitMap[k] = baitMap[k] || { name: e.bait, total: 0 }; baitMap[k].total += e.n; } });
+  const topBait = Object.values(baitMap).sort((a, b) => b.total - a.total)[0];
+  const hi = log.filter(e => e.score != null && e.score >= 70).map(e => e.n);
+  const lo = log.filter(e => e.score != null && e.score < 70).map(e => e.n);
+  let ins = "";
+  if (topSp.length) ins += '<div class="kv"><div class="k">Türler</div><div>' + topSp.map(esc).join(" · ") + '</div></div>';
+  if (buckets.length) ins += '<div class="kv"><div class="k">Saat</div><div>' + buckets.map(b => esc(BUCKETS[b.k]) + ": çıkış başına " + b.avg.toFixed(1)).join("<br>") + '</div></div>';
+  if (spots.length && spotById(spots[0].k)) ins += '<div class="kv"><div class="k">Mera</div><div>En verimli: ' + esc(spotById(spots[0].k).name) + ' (çıkış başına ' + spots[0].avg.toFixed(1) + ')</div></div>';
+  if (topBait) ins += '<div class="kv"><div class="k">Yem</div><div>En çok balık: ' + esc(topBait.name) + ' (' + topBait.total + ')</div></div>';
+  if (hi.length && lo.length) ins += '<div class="kv"><div class="k">Puan</div><div>Puanı 70+ olan çıkışlarda ortalama ' + avg(hi).toFixed(1) + ', altında ' + avg(lo).toFixed(1) + ' balık</div></div>';
+  el("logStats").innerHTML = '<div class="stat"><div>Çıkış<b>' + log.length + '</b></div><div>Toplam balık<b>' + total + '</b></div><div>Boş çıkış<b>' + empty + '</b></div></div>' + ins +
+    (log.length < 5 ? '<div class="small muted" style="margin-top:6px">Yorumlar en az 5 kayıttan sonra anlamlı olur.</div>' : "");
+  el("logList").innerHTML = '<div style="margin-top:8px">' + log.slice(0, 10).map(e => {
+    const sp = e.spot ? spotById(e.spot) : null;
+    const what = e.n === 0 ? "Boş çıkış" : e.n + " × " + (SPECIES[e.species] ? SPECIES[e.species].ad : "Diğer tür") + (e.size ? " · " + e.size + " cm" : "");
+    return '<div class="logrow"><div><b>' + esc(what) + '</b><div class="m">' + fmtDay(e.t) + " " + fmtTime(e.t) + (sp ? " · " + esc(sp.name) : "") + (e.bait ? " · " + esc(e.bait) : "") + (e.score != null ? " · puan " + e.score : "") + (e.note ? "<br>" + esc(e.note) : "") + '</div></div><button class="xbtn" data-del="' + e.id + '" aria-label="Sil">✕</button></div>';
+  }).join("") + (log.length > 10 ? '<div class="small muted">Son 10 kayıt gösteriliyor; hepsi CSV dosyasında.</div>' : "") + '</div>';
+  el("logList").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => logDelete(+b.dataset.del)));
+}
+function csvCell(v){ const s = v == null ? "" : String(v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function exportLog(){
+  const rows = [["tarih", "bolge", "mera", "tur", "adet", "boy_cm", "yem", "puan", "zaman", "not"]];
+  logGet().slice().reverse().forEach(e => {
+    const sp = e.spot ? spotById(e.spot) : null;
+    rows.push([new Date(e.t).toISOString(), LOCS[e.loc] ? LOCS[e.loc].name : e.loc, sp ? sp.name : "", e.n === 0 ? "" : (SPECIES[e.species] ? SPECIES[e.species].ad : "Diğer"), e.n, e.size, e.bait, e.score, BUCKETS[e.b] || "", e.note]);
+  });
+  downloadFile("av-gunlugu.csv", "\ufeff" + rows.map(r => r.map(csvCell).join(";")).join("\r\n"), "text/csv;charset=utf-8");
+}
+
+// ---------- kontrol listesi ----------
+const CHECK_ITEMS = ["Can yeleği (özellikle tekne)", "Şarjlı telefon + powerbank", "Yedek misina, iğne ve takım", "Pens / oltadan çıkarma aleti", "Kepçe veya livar", "Mezür (yasal boy kontrolü)", "Fener / kafa lambası (şafak, gece)", "Su ve yiyecek", "Yem / sahte yem kutusu", "Çöp poşeti (çöpünü geri götür)", "Dönüş saatini birine haber ver"];
+function renderCheck(){
+  const done = lsGet("bt_check");
+  const set = new Set(Array.isArray(done) ? done : []);
+  el("checkList").innerHTML = CHECK_ITEMS.map((t, i) => '<label class="chk' + (set.has(i) ? " done" : "") + '"><input type="checkbox" data-i="' + i + '"' + (set.has(i) ? " checked" : "") + '><span>' + esc(t) + '</span></label>').join("");
+  el("checkSummary").textContent = "🎒 Çıkmadan önce kontrol listesi (" + set.size + "/" + CHECK_ITEMS.length + ")";
+  el("checkList").querySelectorAll("input").forEach(c => c.addEventListener("change", () => {
+    const cur = new Set(lsGet("bt_check") || []);
+    if (c.checked) cur.add(+c.dataset.i); else cur.delete(+c.dataset.i);
+    lsSet("bt_check", Array.from(cur)); renderCheck();
+  }));
 }
 
 function renderGuides(){
@@ -813,7 +1095,9 @@ function renderAll(){
   renderStatus();
   el("bestCard").classList.toggle("hidden", state.manual);
   el("manualCard").classList.toggle("hidden", !state.manual);
-  renderBest(); renderStrips(); renderDetail(); renderGuides();
+  renderBest(); renderStrips(); renderDetail(); renderFavs(); renderGuides();
+  if (el("logForm").dataset.loc !== state.loc) fillLogForm();
+  renderLog(); renderCheck();
   el("days").closest(".card").classList.toggle("hidden", state.manual);
 }
 
@@ -866,7 +1150,17 @@ function init(){
     el(i).addEventListener("input", () => { el(v).textContent = el(i).value + u; if (state.manual) renderDetail(); });
   });
   ["mDir","mPres","mSky"].forEach(i => el(i).addEventListener("change", () => { if (state.manual) renderDetail(); }));
-  renderStatus(); renderGuides();
+  el("icsBtn").addEventListener("click", () => {
+    const ics = buildICS();
+    if (!ics){ toast("Önce canlı veri gerekli"); return; }
+    downloadFile("av-saatleri.ics", ics, "text/calendar;charset=utf-8");
+    toast("Takvim dosyası hazır — açılınca Ekle'ye dokun");
+  });
+  el("shareBtn").addEventListener("click", shareBest);
+  el("lSave").addEventListener("click", saveLog);
+  el("logExport").addEventListener("click", exportLog);
+  el("checkReset").addEventListener("click", () => { lsSet("bt_check", []); renderCheck(); });
+  renderStatus(); renderGuides(); fillLogForm(); renderLog(); renderCheck(); renderFavs();
   refresh(state.loc);
   if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude|claudeusercontent|anthropic/.test(location.hostname)){
     navigator.serviceWorker.register("sw.js").catch(() => {});

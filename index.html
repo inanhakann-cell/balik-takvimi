@@ -159,6 +159,39 @@
   .chip{ background:var(--panel2); border-radius:14px; padding:5px 11px; font-size:0.78rem; font-weight:600; }
   .sheet .btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:10px; padding:13px; border-radius:14px; border:1.5px solid var(--line); background:var(--panel2); color:var(--text); font-weight:700; font-size:0.92rem; cursor:pointer; text-decoration:none; font-family:inherit; }
   .sheet .btn.pri{ background:#fff4ea; border-color:#ffd6b0; color:var(--accent2); }
+  .splash{ position:fixed; inset:0; z-index:200; background:linear-gradient(180deg,#ffe1b5 0%,#ffe1b5 40%,#0f3f60 60%,#0f3f60 100%); overflow:hidden; transition:opacity .5s ease; }
+  .splash.gone{ opacity:0; pointer-events:none; }
+  .splash .scene{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .splash .stxt{ position:absolute; left:0; right:0; top:calc(12% + env(safe-area-inset-top)); text-align:center; color:#fff; text-shadow:0 2px 10px rgba(80,20,0,.35); }
+  .splash h1{ margin:0; font-size:2.1rem; letter-spacing:.01em; }
+  .splash p{ margin:6px 0 0; font-size:0.95rem; opacity:.95; }
+  .sdots{ position:fixed; left:0; right:0; bottom:calc(28px + env(safe-area-inset-bottom)); display:flex; justify-content:center; gap:8px; }
+  .sdots i{ width:9px; height:9px; border-radius:50%; background:#fff; opacity:.4; animation:sdot 1.2s infinite; }
+  .sdots i:nth-child(2){ animation-delay:.2s; } .sdots i:nth-child(3){ animation-delay:.4s; }
+  @keyframes sdot{ 0%,100%{ opacity:.3; transform:scale(.8);} 50%{ opacity:1; transform:scale(1.15);} }
+  .wave{ animation:wv 6s linear infinite; } .w2{ animation-duration:4.5s; animation-direction:reverse; } .w3{ animation-duration:3.5s; }
+  @keyframes wv{ from{ transform:translateX(0);} to{ transform:translateX(-120px);} }
+  .boat{ animation:bob 3.2s ease-in-out infinite; transform-origin:205px 340px; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0) rotate(-1deg);} 50%{ transform:translateY(6px) rotate(1.2deg);} }
+  .bob{ animation:bb 1.8s ease-in-out infinite; } @keyframes bb{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(4px);} }
+  .fish{ animation:jump 3.6s ease-in-out infinite; transform:translate(70px,330px); opacity:0; }
+  @keyframes jump{ 0%,35%{ transform:translate(60px,335px) rotate(-40deg); opacity:0;} 45%{ opacity:1;} 60%{ transform:translate(100px,262px) rotate(0deg); opacity:1;} 78%{ transform:translate(140px,335px) rotate(50deg); opacity:1;} 82%,100%{ transform:translate(145px,340px) rotate(60deg); opacity:0;} }
+  @media (prefers-reduced-motion:reduce){ .wave,.boat,.bob,.fish,.sdots i{ animation:none; } }
+  .mascot{ width:88px; height:88px; } .mascot.sm{ width:56px; height:56px; flex:none; }
+  .tiles{ position:relative; } .tilemascot{ position:absolute; right:4px; top:-58px; width:84px; height:84px; pointer-events:none; z-index:1; filter:drop-shadow(0 3px 4px rgba(0,0,0,.15)); }
+  .streak{ display:flex; align-items:center; gap:12px; }
+  .streak .fi{ width:44px; height:44px; border-radius:50%; background:#fff0e0; display:flex; align-items:center; justify-content:center; font-size:1.3rem; flex:none; }
+  .streak .tx{ flex:1; font-size:0.92rem; } .streak .tx b{ display:block; } .streak .tx small{ color:var(--muted); font-size:0.76rem; line-height:1.35; display:block; margin-top:2px; }
+  .dots7{ display:flex; gap:5px; } .dots7 i{ width:9px; height:9px; border-radius:50%; background:#e3e9ef; } .dots7 i.on{ background:var(--accent); }
+  .scrim{ position:fixed; inset:0; background:rgba(20,30,40,.45); z-index:90; opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s; }
+  .scrim.open{ opacity:1; visibility:visible; transition:opacity .25s; }
+  .drawer{ position:fixed; top:0; bottom:0; left:0; width:min(82vw,330px); background:#fff; z-index:95; transform:translateX(-102%); transition:transform .28s ease, visibility 0s .28s; visibility:hidden; padding:calc(18px + env(safe-area-inset-top)) 12px 18px; overflow:auto; box-shadow:8px 0 30px rgba(0,0,0,.2); }
+  .drawer.open{ transform:none; visibility:visible; transition:transform .28s ease; }
+  .drawer .dh{ display:flex; align-items:center; gap:12px; padding:6px 8px 16px; border-bottom:1px solid var(--line); margin-bottom:8px; }
+  .drawer .dh b{ display:block; font-size:1.05rem; } .drawer .dh small{ color:var(--muted); font-size:0.78rem; }
+  .drawer button{ display:flex; align-items:center; gap:14px; width:100%; text-align:left; background:none; border:none; padding:13px 10px; font-size:1rem; font-weight:600; color:var(--text); border-radius:12px; cursor:pointer; font-family:inherit; }
+  .drawer button:active{ background:var(--panel2); } .drawer button i{ font-style:normal; width:26px; text-align:center; font-size:1.2rem; }
+  .drawer .dfoot{ color:var(--muted); font-size:0.72rem; line-height:1.5; padding:14px 10px 0; }
   .hidden{ display:none !important; }
 </style>
 </head>
@@ -212,6 +245,7 @@
 
 
   <div class="card hero" id="heroCard"></div>
+  <div class="card streak" id="streakCard"></div>
   <div class="card" id="bestCard">
     <h2>⭐ Önümüzdeki 7 günün en iyi zamanları</h2>
     <div class="seg" id="bestSeg">
@@ -227,7 +261,7 @@
   </div>
 
 
-  <div class="tiles">
+  <div class="tiles"><svg class="mascot tilemascot" aria-hidden="true"><use href="#fisher"/></svg>
     <button class="tile" data-go="map"><span class="ic" style="background:#e3f1fb">🗺️</span><b>Meraları Gör</b><small>Harita ve mera puanları</small></button>
     <button class="tile" data-go="ai"><span class="ic" style="background:#fff0e0">🤖</span><b>Balık Danışmanı</b><small>Yapay zekâ ile sor</small></button>
     <button class="tile" data-go="forecast"><span class="ic" style="background:#e2f6f3">🌊</span><b>Hava ve Deniz</b><small>Rüzgâr, dalga, basınç</small></button>
@@ -379,21 +413,21 @@
   <section class="page" data-page="more">
     <div class="pagetitle">Daha fazlası</div>
   <div class="card">
-    <details>
+    <details id="guideDetails">
       <summary>🐟 Tür rehberi: yem, takım, yöntem</summary>
       <div id="speciesGuide" style="margin-top:10px"></div>
     </details>
   </div>
 
   <div class="card">
-    <details>
+    <details id="legalDetails">
       <summary>📏 Yasal boylar ve günlük limit</summary>
       <div id="legalTable" style="margin-top:10px"></div>
     </details>
   </div>
 
   <div class="card">
-    <details>
+    <details id="installDetails">
       <summary>📲 Telefona uygulama gibi ekle</summary>
       <div class="small" style="margin-top:8px; line-height:1.6">
         <b>iPhone (Safari):</b> Alttaki Paylaş düğmesi → <b>Ana Ekrana Ekle</b>.<br>
@@ -410,6 +444,71 @@
   </section>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="fisher" viewBox="0 0 100 100">
+    <path d="M10 100 Q12 66 50 62 Q88 66 90 100 Z" fill="#2f6fa3"/>
+    <path d="M38 64 L50 80 L62 64 Z" fill="#e8f1f8"/>
+    <rect x="44" y="52" width="12" height="12" rx="4" fill="#e9b98d"/>
+    <circle cx="50" cy="40" r="17" fill="#f1c9a0"/>
+    <path d="M33 44 Q36 66 50 68 Q64 66 67 44 Q58 54 50 54 Q42 54 33 44 Z" fill="#e6e9ec"/>
+    <path d="M44 47 Q50 50 56 47" stroke="#b98a6b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="39" r="2" fill="#2b2b2b"/><circle cx="56" cy="39" r="2" fill="#2b2b2b"/>
+    <path d="M26 33 Q50 2 74 33 Z" fill="#f6c431"/>
+    <ellipse cx="50" cy="33" rx="30" ry="6" fill="#e5a812"/>
+  </symbol>
+</defs></svg>
+<div class="splash" id="splash" aria-hidden="true">
+  <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid meet" class="scene">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe1b5"/><stop offset=".45" stop-color="#ffab6b"/><stop offset=".62" stop-color="#e9735a"/></linearGradient>
+      <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d7ba3"/><stop offset="1" stop-color="#0d3552"/></linearGradient>
+    </defs>
+    <rect x="-200" y="-700" width="800" height="970" fill="#ffe1b5"/><rect x="-200" y="-120" width="800" height="390" fill="url(#sky)"/>
+    <circle cx="300" cy="230" r="46" fill="#fff3c9" opacity=".95"/>
+    <circle cx="300" cy="230" r="70" fill="#fff3c9" opacity=".25"/>
+    <g fill="none" stroke="#7a3d33" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M70 120 q8 -8 16 0 q8 -8 16 0"/><path d="M130 160 q6 -6 12 0 q6 -6 12 0"/></g>
+    <rect x="-200" y="270" width="800" height="250" fill="url(#sea)"/><rect x="-200" y="519" width="800" height="900" fill="#0f3f60"/>
+    <path d="M250 275 h100 M262 290 h76 M274 305 h52" stroke="#ffd9a0" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+    <g class="wave w1"><path d="M-40 300 q30 -14 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V330 H-40Z" fill="#2a7098" opacity=".75"/></g>
+    <g class="fish"><ellipse cx="0" cy="0" rx="13" ry="6" fill="#cfe7f2"/><path d="M-11 0 L-22 -7 L-22 7Z" fill="#cfe7f2"/><circle cx="7" cy="-1.5" r="1.6" fill="#16384f"/><path d="M-4 -5 q4 -3 8 0" stroke="#7fb4cf" stroke-width="1.5" fill="none"/></g>
+    <g class="boat">
+      <path d="M115 318 H292 L268 362 Q205 378 142 362 Z" fill="#8a4b2a"/>
+      <path d="M121 330 H286" stroke="#f4e3c8" stroke-width="5"/>
+      <path d="M133 352 Q205 366 277 352" stroke="#6b3a20" stroke-width="3" fill="none"/>
+      <g>
+        <path d="M168 322 Q170 272 205 268 Q236 272 238 322 Z" fill="#2f6fa3"/>
+        <path d="M193 270 L205 292 L217 270 Z" fill="#e8f1f8"/>
+        <circle cx="205" cy="250" r="19" fill="#f1c9a0"/>
+        <path d="M187 254 Q190 280 205 282 Q220 280 223 254 Q214 266 205 266 Q196 266 187 254 Z" fill="#e6e9ec"/>
+        <circle cx="198" cy="248" r="2.2" fill="#2b2b2b"/><circle cx="212" cy="248" r="2.2" fill="#2b2b2b"/>
+        <path d="M199 258 q6 4 12 0" stroke="#b98a6b" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M184 242 Q205 206 226 242 Z" fill="#f6c431"/>
+        <ellipse cx="205" cy="242" rx="29" ry="7" fill="#e5a812"/>
+        <path d="M228 290 Q246 286 254 274" stroke="#2f6fa3" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <circle cx="256" cy="272" r="6" fill="#f1c9a0"/>
+        <path d="M168 322 H238 L240 334 H166Z" fill="#26465f"/>
+      </g>
+      <g class="rod"><path d="M254 272 Q300 232 352 168" stroke="#4a3426" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <path d="M352 168 V338" stroke="#fff" stroke-width="1.5" opacity=".9"/><circle class="bob" cx="352" cy="342" r="5.5" fill="#e8403a"/><path d="M346.5 342 h11" stroke="#fff" stroke-width="2"/></g>
+    </g>
+    <g class="wave w2"><path d="M-40 352 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V400 H-40Z" fill="#1a5a80" opacity=".85"/></g>
+    <g class="wave w3"><path d="M-60 392 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V560 H-60Z" fill="#0f3f60"/></g>
+  </svg>
+  <div class="stxt"><h1>Balık Takvimi</h1><p>Biga · Karabiga · Bozcaada</p><div class="sdots"><i></i><i></i><i></i></div></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Menü">
+  <div class="dh"><svg class="mascot sm"><use href="#fisher"/></svg><div><b>Merhaba, balıkçı!</b><small id="drawerLoc">Biga · Karabiga · Bozcaada</small></div></div>
+  <button data-d="home"><i>🏠</i>Ana Sayfa</button>
+  <button data-d="fav"><i>⭐</i>Favori Meralarım</button>
+  <button data-d="log"><i>📓</i>Av Günlüğüm</button>
+  <button data-d="check"><i>🎒</i>Kontrol Listesi</button>
+  <button data-d="guide"><i>🐟</i>Tür Rehberi</button>
+  <button data-d="legal"><i>📏</i>Yasal Boylar</button>
+  <button data-d="aiset"><i>🤖</i>Danışman Ayarları</button>
+  <button data-d="install"><i>📲</i>Telefona Ekle</button>
+  <div class="dfoot">Hava ve deniz verisi: Open-Meteo. Puanlar hobi amaçlı tahmindir.</div>
+</aside>
 <nav class="nav" id="nav">
   <button data-go="home" class="on"><i>🏠</i><span>Ana Sayfa</span></button>
   <button data-go="map"><i>🗺️</i><span>Harita</span></button>
@@ -1156,6 +1255,7 @@ function groupAvg(log, keyFn){
   return Object.keys(g).map(k => ({ k, avg: avg(g[k]), outings: g[k].length, total: g[k].reduce((x, y) => x + y, 0) }));
 }
 function renderLog(){
+  renderStreak();
   const log = logGet();
   if (!log.length){
     el("logStats").innerHTML = '<div class="small muted" style="margin-top:8px">Henüz kayıt yok. Çıkışlarını kaydettikçe en verimli saat, mera ve yemi burada göreceksin.</div>';
@@ -1422,6 +1522,45 @@ function openSheet(s, r){
   sh.classList.add("open");
 }
 
+// ---------- açılış ekranı, yan menü, seri kartı ----------
+function initSplash(){
+  const sp = el("splash");
+  let seen = false;
+  try { seen = !!sessionStorage.getItem("bt_splash"); sessionStorage.setItem("bt_splash", "1"); } catch(e){}
+  if (seen && location.hash !== "#splash"){ sp.remove(); return; }
+  const done = () => { sp.classList.add("gone"); setTimeout(() => sp.remove(), 600); };
+  sp.addEventListener("click", done);
+  setTimeout(done, window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 2800);
+}
+function openDrawer(){ el("drawerLoc").textContent = LOCS[state.loc].name; el("drawer").classList.add("open"); el("scrim").classList.add("open"); }
+function closeDrawer(){ el("drawer").classList.remove("open"); el("scrim").classList.remove("open"); }
+function drawerGo(k){
+  closeDrawer();
+  const open = id => { const d = el(id); if (d) d.open = true; };
+  if (k === "home") showPage("home");
+  else if (k === "fav"){ showPage("home"); setTimeout(() => el("favCard").scrollIntoView({ behavior: "smooth" }), 50); }
+  else if (k === "log") showPage("log");
+  else if (k === "check"){ showPage("log"); open("checkDetails"); setTimeout(() => el("checkDetails").scrollIntoView({ behavior: "smooth" }), 50); }
+  else if (k === "guide"){ showPage("more"); open("guideDetails"); }
+  else if (k === "legal"){ showPage("more"); open("legalDetails"); }
+  else if (k === "aiset"){ showPage("ai"); open("aiSetup"); }
+  else if (k === "install"){ showPage("more"); open("installDetails"); }
+}
+function dayKey(ms){ return new Date(ms).toLocaleDateString("en-CA", { timeZone: TZ }); }
+function renderStreak(){
+  const log = logGet();
+  const now = Date.now();
+  const days = [];
+  for (let i = 6; i >= 0; i--) days.push(dayKey(now - i * 86400000));
+  const week = log.filter(e => days.includes(dayKey(e.t)));
+  const fish = week.reduce((s, e) => s + e.n, 0);
+  const dots = days.map(d => '<i class="' + (week.some(e => dayKey(e.t) === d) ? "on" : "") + '"></i>').join("");
+  el("streakCard").innerHTML = '<div class="fi">🔥</div><div class="tx">' +
+    (week.length ? '<b>Bu hafta ' + week.length + ' çıkış</b><small>Son 7 günde toplam ' + fish + ' balık</small>' :
+      '<b>Bu hafta henüz çıkış yok</b><small>İlk avını kaydet, ilerlemeni burada gör</small>') +
+    '</div><div class="dots7">' + dots + '</div>';
+}
+
 // ---------- harita ----------
 let map = null, mapLayer = null, mapLoc = null;
 function pinHtml(score, mine){
@@ -1589,7 +1728,7 @@ function renderAll(){
   renderStatus();
   el("bestCard").classList.toggle("hidden", state.manual);
   el("manualCard").classList.toggle("hidden", !state.manual);
-  renderHero(); renderBest(); renderStrips(); renderDetail(); renderFavs(); renderGuides();
+  renderHero(); renderStreak(); renderBest(); renderStrips(); renderDetail(); renderFavs(); renderGuides();
   if (el("logForm").dataset.loc !== state.loc) fillLogForm();
   renderLog(); renderCheck(); renderCustomList(); renderMap();
   el("days").closest(".card").classList.toggle("hidden", state.manual);
@@ -1623,6 +1762,7 @@ async function refresh(key, force){
 }
 
 function init(){
+  initSplash();
   applyCustom();
   const saved = lsGet("bt_loc");
   if (saved && LOCS[saved]) state.loc = saved;
@@ -1652,7 +1792,9 @@ function init(){
     toast("Takvim dosyası hazır — açılınca Ekle'ye dokun");
   });
   document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => showPage(b.dataset.go)));
-  el("menuBtn").addEventListener("click", () => showPage("more"));
+  el("menuBtn").addEventListener("click", openDrawer);
+  el("scrim").addEventListener("click", closeDrawer);
+  el("drawer").querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => drawerGo(b.dataset.d)));
   el("ctaLog").addEventListener("click", () => { showPage("log"); el("logDetails").open = true; });
   el("shareBtn").addEventListener("click", shareBest);
   el("shareImgBtn").addEventListener("click", shareImage);

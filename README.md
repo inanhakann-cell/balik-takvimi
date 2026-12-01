@@ -8,7 +8,10 @@ Karabiga/Biga (Marmara) ve Bozcaada (Ege) için kıyıdan ve tekneden balık av�
 - Gün doğumu/batımı, ay evresi ve yaklaşık solunar periyotlar
 - Favori meralar (⭐) ve her mera için "Yol tarifi" bağlantısı
 - En iyi zamanları takvime ekleme (.ics, 1 saat önce hatırlatma) ve paylaşma
-- Av günlüğü: çıkış kaydı, en verimli saat/mera/yem istatistiği, CSV yedek
+- Av günlüğü: çıkış kaydı, en verimli saat/mera/yem istatistiği, kişisel rekor, CSV yedek; mera kartlarında senin çıkış ortalaman
+- Mera haritası (Leaflet + OpenStreetMap): pin rengi/sayısı anlık mera puanı; konumu doğrulanamayan meralar listede; kendi merani GPS ile ekleme
+- Favori meraların en iyi zamanları için takvim dosyası (alarmlı), en iyi zamanları resim olarak paylaşma
+- Balık Danışmanı: ücretsiz yapay zekâ (OpenRouter, yalnızca `:free` model, kendi anahtarın yalnızca telefonda, günde en çok 30 soru)
 - Çıkmadan önce kontrol listesi
 - Telefonda ana ekrana eklenebilir (PWA), son tahmin çevrimdışı saklanır
 
@@ -17,3 +20,6 @@ Tüm kayıtlar (favoriler, günlük, liste) yalnızca telefonda saklanır; sunuc
 Uygulama: https://inanhakann-cell.github.io/balik-takvimi/
 
 Puanlar hobi amaçlı tahmindir; resmi deniz/meteoroloji uyarılarının yerini tutmaz.
+
+Harita: Leaflet 1.9.4 (BSD-2) `leaflet/` klasöründe; karolar © OpenStreetMap katkıcıları (yalnızca çevrimiçiyken görünür).
+Mera koordinatları OpenStreetMap'ten doğrulandı; köy/liman yanındakiler yaklaşık işaretlidir.

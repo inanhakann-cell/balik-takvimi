@@ -192,6 +192,7 @@
   .drawer button{ display:flex; align-items:center; gap:14px; width:100%; text-align:left; background:none; border:none; padding:13px 10px; font-size:1rem; font-weight:600; color:var(--text); border-radius:12px; cursor:pointer; font-family:inherit; }
   .drawer button:active{ background:var(--panel2); } .drawer button i{ font-style:normal; width:26px; text-align:center; font-size:1.2rem; }
   .drawer .dfoot{ color:var(--muted); font-size:0.72rem; line-height:1.5; padding:14px 10px 0; }
+  .updbar{ position:fixed; left:12px; right:12px; top:calc(10px + env(safe-area-inset-top)); z-index:300; border:none; border-radius:16px; padding:13px; font-size:0.95rem; font-weight:800; color:#fff; background:var(--accent); box-shadow:0 6px 20px rgba(249,115,22,.45); font-family:inherit; cursor:pointer; }
   .hidden{ display:none !important; }
 </style>
 </head>
@@ -1523,7 +1524,26 @@ function openSheet(s, r){
 }
 
 // ---------- açılış ekranı, yan menü, seri kartı ----------
-const APP_VER = "Sürüm 4 · 1 Aralık 2026";
+const APP_VER = "Sürüm 5 · 1 Aralık 2026";
+let updateShown = false;
+async function applyUpdate(){
+  try { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); } catch(e){}
+  location.reload();
+}
+async function checkUpdate(){
+  if (updateShown) return;
+  try {
+    const r = await fetch(location.pathname + "?cb=" + Date.now(), { cache: "no-store" });
+    const m = (await r.text()).match(/const APP_VER = "([^"]+)"/);
+    if (m && m[1] !== APP_VER){
+      updateShown = true;
+      const b = document.createElement("button");
+      b.className = "updbar"; b.id = "updBar"; b.textContent = "🔄 Yeni sürüm hazır · Güncelle";
+      b.addEventListener("click", applyUpdate);
+      document.body.appendChild(b);
+    }
+  } catch(e){}
+}
 function initSplash(){
   const sp = el("splash");
   let seen = false;
@@ -1764,6 +1784,9 @@ async function refresh(key, force){
 
 function init(){
   initSplash();
+  setTimeout(checkUpdate, 3000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(); });
+  setInterval(checkUpdate, 300000);
   el("appVer").textContent = APP_VER;
   applyCustom();
   const saved = lsGet("bt_loc");
